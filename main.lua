@@ -1867,7 +1867,7 @@ function createStudent()
       return
    end
    -- remove already assigned students from rofi
-   if allText ~= nil then
+   if allTexts ~= nil then
     for _,currText in ipairs(allTexts) do
        local maybeName = isStudentName(currText.text)
        if maybeName ~= nil then
