@@ -1041,7 +1041,7 @@ function extractYamlLikeStructure(allTexts, mode)
             -- This is a new exam, we don't have two students with the same homework
             -- We update the studentInfo[currentStudent].pages position of the previous students
             -- WARNING: if you change this code, make sure to update the duplicate that deals with the last student
-            -- at the end of the for loop (not super clean, but simple to reason)
+            -- at the end of the for loop (not super clean, but simple to reason about)
             for i, previousStudent in ipairs(currentStudents) do
                if previousStudent ~= bareme then
                   studentInfo[previousStudent] = studentInfo[previousStudent] or {}
@@ -1185,10 +1185,11 @@ function extractYamlLikeStructure(allTexts, mode)
          -- We cut student into multiple columns (ID, name…) if necessary
          local c = 0
          local student_cols = split_student_name_in_columns(student)
+         local exam_found = studentWithExam[student] ~= nil
          local YAMLstudentToAdd = {
             name = student,
             name_columns = fill_array_until_size(student_cols, YAMLlike.nb_columns, ""),
-            exam_found = studentWithExam[student] ~= nil,
+            exam_found = exam_found,
             pdf_file_name_export = sanitizeFilename(student) .. ".pdf",
             pages = exam_found and studentInfo[student].pages or nil,
             questions = {},
@@ -1524,15 +1525,16 @@ function gotoSmallestUncorrectedGrade()
                   if s.exam_found then
                      local sq = s.questions[i]
                      if not sq.found_grade or sq.empty_grade then
+                        -- The question was not yet graded
                         if YAMLlike.reference_grades_are_present and q.max_grade == nil then
                            app.openDialog("Weird, the question " .. q.question .. " is not part of the reference list of questions. Have you misspelled it? If not, add it to the reference list of questions.", {"Ok"}, nil)
                         end
                         if sq.position ~= nil then
                            return sq.position, q.question
                         else
-                           -- First question is empty, go to first page of student
+                           -- We are grading the first question (i = 1), go to first page of student
                            if i == 1 then
-                              return {page = (s.pages or {0})[0] or 0, x = 0, y = 0}, q.question
+                              return {page = (s.pages or {0})[1] or 0, x = 0, y = 0}, q.question
                            else
                               -- We go to the previous question in the list.
                               -- Should never be nil, since the previous question should be found_grade and
